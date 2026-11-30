@@ -5,31 +5,245 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ICI Heights — Official Post Generator</title>
   <style>
-    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body { background: #f3f4f6; margin: 0; padding: 20px; color: #1f2937; }
-    .container { max-width: 980px; margin: auto; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 20px; }
-    @media (max-width: 800px) { .container { grid-template-columns: 1fr; } }
-    .card { background: #fff; padding: 22px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
-    h2 { margin-top: 0; font-size: 1.15rem; color: #111827; border-bottom: 2px solid #e5e7eb; padding-bottom: 10px; }
-    label { display: block; font-size: 0.84rem; font-weight: 600; margin-top: 12px; margin-bottom: 4px; color: #374151; }
-    input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.9rem; }
-    textarea { resize: vertical; min-height: 130px; }
-    .row { display: flex; gap: 10px; }
-    .row > div { flex: 1; }
-    .hidden { display: none; }
-    .preview-box { background: #f9fafb; border: 1px solid #d1d5db; border-radius: 6px; padding: 16px; white-space: pre-wrap; font-size: 0.95rem; line-height: 1.5; min-height: 380px; }
-    button { margin-top: 15px; width: 100%; padding: 12px; background: #1d4ed8; color: #fff; border: none; border-radius: 6px; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: 0.2s; }
-    button:hover { background: #1e40af; }
-    button.copied { background: #059669; }
-    .badge { display: inline-block; background: #eff6ff; color: #1d4ed8; font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; font-weight: 600; margin-left: 6px; }
+    :root {
+      --bg: #ffffff;
+      --card: #ffffff;
+      --text: #000000;
+      --muted: #525252;
+      --border: #d4d4d4;
+      --input-bg: #ffffff;
+      --preview-bg: #fafafa;
+      --primary: #000000;
+      --primary-hover: #262626;
+      --primary-text: #ffffff;
+      --badge-bg: #000000;
+      --badge-text: #ffffff;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    }
+
+    body.dark {
+      --bg: #000000;
+      --card: #0a0a0a;
+      --text: #ffffff;
+      --muted: #a3a3a3;
+      --border: #262626;
+      --input-bg: #121212;
+      --preview-bg: #121212;
+      --primary: #ffffff;
+      --primary-hover: #e5e5e5;
+      --primary-text: #000000;
+      --badge-bg: #ffffff;
+      --badge-text: #000000;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 20px 16px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .topbar {
+      max-width: 1020px;
+      margin: 0 auto 14px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .badge {
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      font-size: 0.72rem;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-sm {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .btn-sm:hover {
+      border-color: var(--text);
+      background: var(--preview-bg);
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    h2 {
+      margin: 0 0 12px 0;
+      font-size: 0.98rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-top: 11px;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--text);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 125px;
+      line-height: 1.45;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .row > div {
+      flex: 1;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .preview-box {
+      background: var(--preview-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      white-space: pre-wrap;
+      font-size: 0.93rem;
+      line-height: 1.52;
+      min-height: 390px;
+      word-break: break-word;
+    }
+
+    .meta-bar {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .btn-primary {
+      margin-top: 12px;
+      width: 100%;
+      padding: 11px;
+      background: var(--primary);
+      color: var(--primary-text);
+      border: none;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary.copied {
+      background: #059669;
+      color: #ffffff;
+    }
+
+    .save-status {
+      font-size: 0.72rem;
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: 0;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
 
+<div class="topbar">
+  <div class="brand">
+    <span>ICI Heights Post Generator</span>
+    <span class="badge">v3.0</span>
+  </div>
+  <div class="top-actions">
+    <button type="button" class="btn-sm" onclick="clearForm()">Reset Form</button>
+    <button type="button" class="btn-sm" id="themeBtn" onclick="toggleTheme()">Dark Mode</button>
+  </div>
+</div>
+
 <div class="container">
   <!-- LEFT: INPUT FORM -->
   <div class="card">
-    <h2>ICI Heights Post Generator <span class="badge">v2.3</span></h2>
+    <h2>Post Details <span class="save-status" id="saveStatus">Auto-saved</span></h2>
 
     <div class="row">
       <div>
@@ -41,6 +255,9 @@
           <option value="ARTICLES">ARTICLES (Feature / Sports / Ent.)</option>
           <option value="NEWS">NEWS (News / Live)</option>
           <option value="HIGHLIGHTS">HIGHLIGHTS (Photos / Video)</option>
+          <option value="EDITORIAL">EDITORIAL & OPINION</option>
+          <option value="ADVISORIES">ADVISORIES & ANNOUNCEMENTS</option>
+          <option value="SERIES">CAMPUS & SERIES</option>
         </select>
       </div>
       <div id="subSectionGroup">
@@ -49,18 +266,61 @@
       </div>
     </div>
 
-    <!-- HOLIDAY PRESETS -->
+    <!-- HOLIDAY PRESETS & SCOPE -->
     <div id="holidayPresetGroup">
-      <label for="holidayPreset">Select Upcoming Holiday (or Custom)</label>
-      <select id="holidayPreset" onchange="applyHolidayPreset()">
-        <option value="dec8">Dec 08, 2026 — Feast of the Immaculate Conception (Special Non-Working)</option>
-        <option value="dec24">Dec 24, 2026 — Christmas Eve (Special Non-Working)</option>
-        <option value="dec25">Dec 25, 2026 — Christmas Day (Regular Holiday)</option>
-        <option value="dec30">Dec 30, 2026 — Rizal Day (Regular Holiday)</option>
-        <option value="dec31">Dec 31, 2026 — New Year's Eve and Last Day of the Year (Special Non-Working)</option>
-        <option value="jan1">Jan 01, 2027 — New Year's Day (Regular Holiday)</option>
-        <option value="custom">Custom Holiday...</option>
-      </select>
+      <div class="row">
+        <div style="flex: 1.35;">
+          <label for="holidayPreset">Select Holiday Preset (2026–2027)</label>
+          <select id="holidayPreset" onchange="applyHolidayPreset()">
+            <optgroup label="December 2026">
+              <option value="dec8">Dec 08, 2026 — Immaculate Conception (Special Non-Working)</option>
+              <option value="dec24">Dec 24, 2026 — Christmas Eve (Special Non-Working)</option>
+              <option value="dec25">Dec 25, 2026 — Christmas Day (Regular)</option>
+              <option value="dec30">Dec 30, 2026 — Rizal Day (Regular)</option>
+              <option value="dec31">Dec 31, 2026 — New Year's Eve (Special Non-Working)</option>
+            </optgroup>
+            <optgroup label="2027 Regular & Special Non-Working">
+              <option value="jan1">Jan 01, 2027 — New Year's Day (Regular)</option>
+              <option value="feb6">Feb 06, 2027 — Chinese New Year (Special Non-Working)*</option>
+              <option value="mar10">Mar 10, 2027 — Eid'l Fitr (Regular)*</option>
+              <option value="mar25">Mar 25, 2027 — Maundy Thursday (Regular)</option>
+              <option value="mar26">Mar 26, 2027 — Good Friday (Regular)</option>
+              <option value="mar27">Mar 27, 2027 — Black Saturday (Special Non-Working)</option>
+              <option value="apr9">Apr 09, 2027 — Araw ng Kagitingan (Regular)</option>
+              <option value="may1">May 01, 2027 — Labor Day (Regular)</option>
+              <option value="may17">May 17, 2027 — Eid'l Adha (Regular)*</option>
+              <option value="jun12">Jun 12, 2027 — Independence Day (Regular)</option>
+              <option value="aug15">Aug 15, 2027 — Bulacan Foundation Day (Special Non-Working - Bulacan)</option>
+              <option value="aug21">Aug 21, 2027 — Ninoy Aquino Day (Special Non-Working)</option>
+              <option value="aug30_nat">Aug 30, 2027 — National Heroes Day (Regular)</option>
+              <option value="nov1">Nov 01, 2027 — All Saints' Day (Special Non-Working)</option>
+              <option value="nov2">Nov 02, 2027 — All Souls' Day (Special Non-Working)</option>
+              <option value="nov30">Nov 30, 2027 — Bonifacio Day (Regular)</option>
+              <option value="dec8_27">Dec 08, 2027 — Immaculate Conception (Special Non-Working)</option>
+              <option value="dec24_27">Dec 24, 2027 — Christmas Eve (Special Non-Working)</option>
+              <option value="dec25_27">Dec 25, 2027 — Christmas Day (Regular)</option>
+              <option value="dec30_27">Dec 30, 2027 — Rizal Day (Regular)</option>
+              <option value="dec31_27">Dec 31, 2027 — Last Day of the Year (Special Non-Working)</option>
+            </optgroup>
+            <optgroup label="2027 Special Working Holidays">
+              <option value="feb25">Feb 25, 2027 — EDSA People Power Anniversary (Special Working)</option>
+              <option value="jun19">Jun 19, 2027 — Study of the Life of Rizal (Special Working)</option>
+              <option value="jul27">Jul 27, 2027 — Iglesia ni Cristo Founding Anniversary (Special Working)</option>
+              <option value="sep8">Sep 08, 2027 — Feast of the Nativity of Mary (Special Working)</option>
+            </optgroup>
+            <option value="custom">Custom Holiday...</option>
+          </select>
+        </div>
+        <div style="flex: 1;">
+          <label for="holidayScope">Sakop ng Walang Pasok</label>
+          <select id="holidayScope" onchange="generatePost()">
+            <option value="nationwide">Nationwide (Philippines)</option>
+            <option value="santamaria">Santa Maria, Bulacan Only</option>
+            <option value="bulacan">Province of Bulacan Only</option>
+            <option value="school">School Holiday (Institutional)</option>
+          </select>
+        </div>
+      </div>
     </div>
 
     <div class="row">
@@ -78,9 +338,9 @@
       </div>
     </div>
 
-    <!-- HEADLINE (For ARTICLES and NEWS) -->
+    <!-- HEADLINE (For ARTICLES, NEWS, EDITORIAL, ADVISORIES) -->
     <div id="headlineGroup" class="hidden">
-      <label for="headline">Headline (Sans Regular — skip if none)</label>
+      <label for="headline">Headline (Bold Sans — skip if none)</label>
       <input type="text" id="headline" placeholder="Enter headline..." oninput="generatePost()">
     </div>
 
@@ -107,7 +367,13 @@
     <label for="bodyText" id="bodyLabel">Caption / Article Body</label>
     <textarea id="bodyText" placeholder="Write caption or article paragraphs here..." oninput="generatePost()"></textarea>
 
-    <!-- CREDITS (Blank fields are automatically skipped) -->
+    <!-- CUSTOM HASHTAGS -->
+    <div>
+      <label for="customHashtags">Additional Hashtags (optional — e.g. #icisportfest2027 #BuwanNgWika)</label>
+      <input type="text" id="customHashtags" placeholder="#EventHashtag1 #EventHashtag2" oninput="generatePost()">
+    </div>
+
+    <!-- CREDITS (Unchanged — Blank fields are automatically skipped) -->
     <div class="row">
       <div id="deliveredGroup" class="hidden">
         <label for="deliveredBy">Delivered by (skip if none)</label>
@@ -135,7 +401,11 @@
   <div class="card">
     <h2>Facebook Post Preview</h2>
     <div id="preview" class="preview-box"></div>
-    <button id="copyBtn" onclick="copyPost()">Copy Post for Facebook</button>
+    <div class="meta-bar">
+      <span id="wordCount">0 words</span>
+      <span id="charCount">0 characters</span>
+    </div>
+    <button type="button" class="btn-primary" id="copyBtn" onclick="copyPost()">Copy Post for Facebook</button>
   </div>
 </div>
 
@@ -143,7 +413,8 @@
   const subSections = {
     HOLIDAY: [
       { value: "SPECIAL NON-WORKING HOLIDAY", label: "SPECIAL NON-WORKING HOLIDAY" },
-      { value: "REGULAR HOLIDAY", label: "REGULAR HOLIDAY" }
+      { value: "REGULAR HOLIDAY", label: "REGULAR HOLIDAY" },
+      { value: "SPECIAL WORKING HOLIDAY", label: "SPECIAL WORKING HOLIDAY" }
     ],
     BIRTHDAY: [
       { value: "BIRTHDAY", label: "STAFF / MEMBER GREETING" }
@@ -166,28 +437,68 @@
       { value: "PHOTO HIGHLIGHTS", label: "PHOTO HIGHLIGHTS (Greatest Moments)" },
       { value: "WATCH", label: "WATCH (Video Clip / Reel Post)" },
       { value: "VIDEO HIGHLIGHTS", label: "VIDEO HIGHLIGHTS (Full Event Recap)" }
+    ],
+    EDITORIAL: [
+      { value: "EDITORIAL", label: "EDITORIAL" },
+      { value: "OPINION", label: "OPINION" },
+      { value: "COLUMN", label: "COLUMN" },
+      { value: "EDITORIAL CARTOON", label: "EDITORIAL CARTOON" }
+    ],
+    ADVISORIES: [
+      { value: "ANNOUNCEMENT", label: "ANNOUNCEMENT" },
+      { value: "CLASS SUSPENSION", label: "CLASS SUSPENSION" },
+      { value: "PUBLIC ADVISORY", label: "PUBLIC ADVISORY" },
+      { value: "OFFICIAL STATEMENT", label: "OFFICIAL STATEMENT" }
+    ],
+    SERIES: [
+      { value: "STUDENT SPOTLIGHT", label: "STUDENT SPOTLIGHT" },
+      { value: "ALUMNI SPOTLIGHT", label: "ALUMNI SPOTLIGHT" },
+      { value: "TRIVIA", label: "TRIVIA / DID YOU KNOW" },
+      { value: "ICYMI", label: "ICYMI (In Case You Missed It)" }
     ]
   };
 
   const holidayPresets = {
-    dec8: { type: "SPECIAL NON-WORKING HOLIDAY", name: "FEAST OF THE IMMACULATE CONCEPTION", date: "December 08, 2026" },
-    dec24: { type: "SPECIAL NON-WORKING HOLIDAY", name: "CHRISTMAS EVE", date: "December 24, 2026" },
-    dec25: { type: "REGULAR HOLIDAY", name: "CHRISTMAS DAY", date: "December 25, 2026" },
-    dec30: { type: "REGULAR HOLIDAY", name: "RIZAL DAY", date: "December 30, 2026" },
-    dec31: { type: "SPECIAL NON-WORKING HOLIDAY", name: "NEW YEAR'S EVE AND LAST DAY OF THE YEAR", date: "December 31, 2026" },
-    jan1: { type: "REGULAR HOLIDAY", name: "NEW YEAR'S DAY", date: "January 01, 2027" }
+    // Dec 2026
+    dec8: { type: "SPECIAL NON-WORKING HOLIDAY", name: "FEAST OF THE IMMACULATE CONCEPTION", date: "December 08, 2026", scope: "nationwide" },
+    dec24: { type: "SPECIAL NON-WORKING HOLIDAY", name: "CHRISTMAS EVE", date: "December 24, 2026", scope: "nationwide" },
+    dec25: { type: "REGULAR HOLIDAY", name: "CHRISTMAS DAY", date: "December 25, 2026", scope: "nationwide" },
+    dec30: { type: "REGULAR HOLIDAY", name: "RIZAL DAY", date: "December 30, 2026", scope: "nationwide" },
+    dec31: { type: "SPECIAL NON-WORKING HOLIDAY", name: "NEW YEAR'S EVE AND LAST DAY OF THE YEAR", date: "December 31, 2026", scope: "nationwide" },
+    // 2027 Regular & Special Non-Working
+    jan1: { type: "REGULAR HOLIDAY", name: "NEW YEAR'S DAY", date: "January 01, 2027", scope: "nationwide" },
+    feb6: { type: "SPECIAL NON-WORKING HOLIDAY", name: "CHINESE NEW YEAR", date: "February 06, 2027", scope: "nationwide" },
+    mar10: { type: "REGULAR HOLIDAY", name: "EID'L FITR", date: "March 10, 2027", scope: "nationwide" },
+    mar25: { type: "REGULAR HOLIDAY", name: "MAUNDY THURSDAY", date: "March 25, 2027", scope: "nationwide" },
+    mar26: { type: "REGULAR HOLIDAY", name: "GOOD FRIDAY", date: "March 26, 2027", scope: "nationwide" },
+    mar27: { type: "SPECIAL NON-WORKING HOLIDAY", name: "BLACK SATURDAY", date: "March 27, 2027", scope: "nationwide" },
+    apr9: { type: "REGULAR HOLIDAY", name: "ARAW NG KAGITINGAN", date: "April 09, 2027", scope: "nationwide" },
+    may1: { type: "REGULAR HOLIDAY", name: "LABOR DAY", date: "May 01, 2027", scope: "nationwide" },
+    may17: { type: "REGULAR HOLIDAY", name: "EID'L ADHA", date: "May 17, 2027", scope: "nationwide" },
+    jun12: { type: "REGULAR HOLIDAY", name: "INDEPENDENCE DAY", date: "June 12, 2027", scope: "nationwide" },
+    aug15: { type: "SPECIAL NON-WORKING HOLIDAY", name: "BULACAN FOUNDATION DAY", date: "August 15, 2027", scope: "bulacan" },
+    aug21: { type: "SPECIAL NON-WORKING HOLIDAY", name: "NINOY AQUINO DAY", date: "August 21, 2027", scope: "nationwide" },
+    aug30_nat: { type: "REGULAR HOLIDAY", name: "NATIONAL HEROES DAY", date: "August 30, 2027", scope: "nationwide" },
+    nov1: { type: "SPECIAL NON-WORKING HOLIDAY", name: "ALL SAINTS' DAY", date: "November 01, 2027", scope: "nationwide" },
+    nov2: { type: "SPECIAL NON-WORKING HOLIDAY", name: "ALL SOULS' DAY", date: "November 02, 2027", scope: "nationwide" },
+    nov30: { type: "REGULAR HOLIDAY", name: "BONIFACIO DAY", date: "November 30, 2027", scope: "nationwide" },
+    dec8_27: { type: "SPECIAL NON-WORKING HOLIDAY", name: "FEAST OF THE IMMACULATE CONCEPTION", date: "December 08, 2027", scope: "nationwide" },
+    dec24_27: { type: "SPECIAL NON-WORKING HOLIDAY", name: "CHRISTMAS EVE", date: "December 24, 2027", scope: "nationwide" },
+    dec25_27: { type: "REGULAR HOLIDAY", name: "CHRISTMAS DAY", date: "December 25, 2027", scope: "nationwide" },
+    dec30_27: { type: "REGULAR HOLIDAY", name: "RIZAL DAY", date: "December 30, 2027", scope: "nationwide" },
+    dec31_27: { type: "SPECIAL NON-WORKING HOLIDAY", name: "LAST DAY OF THE YEAR", date: "December 31, 2027", scope: "nationwide" },
+    // 2027 Special Working Holidays
+    feb25: { type: "SPECIAL WORKING HOLIDAY", name: "EDSA PEOPLE POWER REVOLUTION ANNIVERSARY", date: "February 25, 2027", scope: "nationwide" },
+    sep8: { type: "SPECIAL WORKING HOLIDAY", name: "FEAST OF THE NATIVITY OF THE BLESSED VIRGIN MARY", date: "September 08, 2027", scope: "nationwide" }
   };
 
-  const defaultBirthdayBody = `
-
-Warm wishes,
-ICI HEIGHTS`;
+  const defaultBirthdayBody = `\n\nWarm wishes,\nICI HEIGHTS`;
 
   function toUnicode(text, style) {
     const normal = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
     const maps = {
       boldSerif: [..."𝐀𝐁𝐂𝐃𝐄𝐅𝐆𝐇𝐈𝐉𝐊𝐋𝐌𝐍𝐎𝐏𝐐𝐑𝐒𝐓𝐔𝐕𝐖𝐗𝐘𝐙𝐚𝐛𝐜𝐝𝐞𝐟𝐠𝐡𝐢𝐣𝐤𝐥𝐦𝐧𝐨𝐩𝐪𝐫𝐬𝐭𝐮𝐯𝐰𝐱𝐲𝐳𝟎𝟏𝟐𝟑𝟒𝟓𝟔𝟕𝟖𝟗"],
-      italicSerif: [..."𝐴𝐵𝐶𝐷𝐸𝐹𝐺𝐻𝐼𝐽𝐾𝐿𝑀𝑁𝑂𝑃𝑄𝑅𝑆𝑇𝑈𝑉𝑊𝑋𝑌𝑍𝑎𝑏𝑐𝑑𝑒𝑓𝑔ℎ𝑖𝑗𝑘𝑙𝑚𝑛𝑜𝑝𝑞𝑟𝑠𝑡𝑢𝑣𝑤𝑥𝑦𝑧0123456789"],
+      italicSerif: [..."𝐴𝐵𝐶𝐷𝐸𝐹𝐺𝐻𝐼𝐽𝐾𝐿𝑀𝑁𝑂𝑃𝑄𝑅𝑆𝑇𝑈𝑉𝑊𝑋𝑌𝑍𝑎𝑏𝑐𝑑𝑒𝑓𝑔ℎ𝑖𝑗𝑘𝑙𝑚𝑛𝑜𝑝𝑞𝑟𝑠𝑡𝑢𝑣𝑤𝑥𝐲𝑧0123456789"],
       boldSans: [..."𝗔𝗕𝗖𝗗𝗘𝗙𝗚𝗛𝗜𝗝𝗞𝗟𝗠𝗡𝗢𝗣𝗤𝗥𝗦𝗧𝗨𝗩𝗪𝗫𝗬𝗭𝗮𝗯𝗰𝗱𝗲𝗳𝗴𝗵𝗶𝗷𝗸𝗹𝗺𝗻𝗼𝗽𝗾𝗿𝘀𝘁𝘂𝘃𝘄𝘅𝘆𝘇𝟬𝟭𝟮𝟯𝟰𝟱𝟲𝟳𝟴𝟵"],
       sansRegular: [..."𝖠𝖡𝖢𝖣𝖤𝖥𝖦𝖧𝖨𝖩𝖪𝖫𝖬𝖭𝖮𝖯𝖰𝖱𝖲𝖳𝖴𝖵𝖶𝖷𝖸𝖹𝖺𝖻𝖼𝖽𝖾𝖿𝗀𝗁𝗂𝗃𝗄𝗅𝗆𝗇𝗈𝗉𝗊𝗋𝗌𝗍𝗎𝗏𝗐𝗑𝗒𝗓𝟢𝟣𝟤𝟥𝟦𝟧𝟨𝟩𝟪𝟫"],
       boldItalicSans: [..."𝘼𝘽𝘾𝘿𝙀𝙁𝙂𝙃𝙄𝙅𝙆𝙇𝙈𝙉𝙊𝙋𝙌𝙍𝙎𝙏𝙐𝙑𝙒𝙓𝙔𝙕𝙖𝙗𝙘𝙙𝙚𝙛𝙜𝙝𝙞𝙟𝙠𝙡𝙢𝙣𝙤𝙥𝙦𝙧𝙨𝙩𝙪𝙫𝙬𝙭𝙮𝙯0123456789"]
@@ -200,17 +511,33 @@ ICI HEIGHTS`;
     }).join('');
   }
 
-  function onCategoryChange() {
-    const cat = document.getElementById('categoryGroup').value;
+  function capitalizeFirstLetter(str) {
+    if (!str) return '';
+    return str.replace(/^(\s*)([a-zA-Z\u00C0-\u017F])/, (match, space, letter) => space + letter.toUpperCase());
+  }
+
+  function capitalizeParagraphs(text) {
+    if (!text) return '';
+    return text
+      .split('\n')
+      .map(line => capitalizeFirstLetter(line))
+      .join('\n');
+  }
+
+  function populateSubSections(cat) {
     const subSelect = document.getElementById('subSection');
     subSelect.innerHTML = '';
-
     subSections[cat].forEach(item => {
       const opt = document.createElement('option');
       opt.value = item.value;
       opt.textContent = item.label;
       subSelect.appendChild(opt);
     });
+  }
+
+  function onCategoryChange() {
+    const cat = document.getElementById('categoryGroup').value;
+    populateSubSections(cat);
 
     if (cat === 'HOLIDAY') {
       document.getElementById('bodyText').value = '';
@@ -237,9 +564,11 @@ ICI HEIGHTS`;
       document.getElementById('subSection').value = p.type;
       document.getElementById('eventName').value = p.name;
       document.getElementById('postDate').value = p.date;
+      document.getElementById('holidayScope').value = p.scope || 'nationwide';
     } else {
       document.getElementById('eventName').value = '';
       document.getElementById('postDate').value = '';
+      document.getElementById('holidayScope').value = 'nationwide';
     }
     generatePost();
   }
@@ -260,18 +589,19 @@ ICI HEIGHTS`;
       document.getElementById('eventNameLabel').textContent = 'Celebrant First Name / Nickname (Bold Serif)';
       document.getElementById('eventName').placeholder = 'e.g. MAEM';
     } else {
-      document.getElementById('eventNameLabel').textContent = 'Name of the Event (Italic Serif — skip if none)';
+      document.getElementById('eventNameLabel').textContent = 'Name of the Event / Topic (Italic Serif — skip if none)';
       document.getElementById('eventName').placeholder = 'e.g. Talent Search 2026';
     }
 
-    const hasHeadline = ['ARTICLES', 'NEWS'].includes(cat);
+    const hasHeadline = ['ARTICLES', 'NEWS', 'EDITORIAL', 'ADVISORIES', 'SERIES'].includes(cat);
     document.getElementById('headlineGroup').classList.toggle('hidden', !hasHeadline);
 
-    document.getElementById('locationGroup').classList.toggle('hidden', !hasHeadline);
-    document.getElementById('datelineFields').classList.toggle('hidden', !(hasHeadline && locScope === 'outside'));
+    const hasLocation = ['ARTICLES', 'NEWS'].includes(cat);
+    document.getElementById('locationGroup').classList.toggle('hidden', !hasLocation);
+    document.getElementById('datelineFields').classList.toggle('hidden', !(hasLocation && locScope === 'outside'));
 
     document.getElementById('deliveredGroup').classList.toggle('hidden', cat !== 'NEWS');
-    document.getElementById('capturedGroup').classList.toggle('hidden', ['HOLIDAY', 'BIRTHDAY'].includes(cat));
+    document.getElementById('capturedGroup').classList.toggle('hidden', ['HOLIDAY', 'BIRTHDAY', 'ADVISORIES'].includes(cat));
 
     generatePost();
   }
@@ -280,7 +610,8 @@ ICI HEIGHTS`;
     const cat = document.getElementById('categoryGroup').value;
     const section = document.getElementById('subSection').value;
     const eventName = document.getElementById('eventName').value.trim();
-    const postDate = document.getElementById('postDate').value.trim();
+    const postDate = capitalizeFirstLetter(document.getElementById('postDate').value.trim());
+    const holidayScope = document.getElementById('holidayScope').value;
     const memberRole = document.getElementById('memberRole').value.trim();
     const headline = document.getElementById('headline').value.trim();
     const locScope = document.getElementById('locationScope').value;
@@ -289,7 +620,8 @@ ICI HEIGHTS`;
     const province = rawProvince
       .toLowerCase()
       .replace(/\b\w/g, char => char.toUpperCase());
-    const body = document.getElementById('bodyText').value.trim();
+    const body = capitalizeParagraphs(document.getElementById('bodyText').value.trim());
+    const customHashtags = document.getElementById('customHashtags').value.trim();
 
     const delivered = document.getElementById('deliveredBy').value.trim();
     const written = document.getElementById('writtenBy').value.trim();
@@ -299,7 +631,6 @@ ICI HEIGHTS`;
     let blocks = [];
 
     if (cat === 'BIRTHDAY') {
-      // BLOCK 1: HAPPY BIRTHDAY, [NAME]!🎂✨ + Role directly underneath
       const celebName = eventName ? `, ${eventName.toUpperCase()}` : '';
       let bdayHeader = `${toUnicode(`HAPPY BIRTHDAY${celebName}!`, 'boldSerif')}🎂✨`;
       if (memberRole) {
@@ -307,12 +638,10 @@ ICI HEIGHTS`;
       }
       blocks.push(bdayHeader);
 
-      // BLOCK 2: Birthday Message
       if (body) {
         blocks.push(body);
       }
 
-      // BLOCK 3: Credits
       let creditLines = [];
       if (written) creditLines.push(toUnicode(`Written by ${written}`, 'italicSerif'));
       if (edited) creditLines.push(toUnicode(`Edited by ${edited}`, 'italicSerif'));
@@ -327,13 +656,25 @@ ICI HEIGHTS`;
       }
       blocks.push(headerBlock);
 
-      // BLOCK 1.5: Date (With blank line before date for HOLIDAY)
-      if (cat === 'HOLIDAY' && postDate) {
-        blocks.push(toUnicode(postDate, 'boldSans'));
+      // BLOCK 1.5: Date + Holiday Scope (For HOLIDAY)
+      if (cat === 'HOLIDAY' && (postDate || holidayScope !== 'nationwide')) {
+        let dateLines = [];
+        if (postDate) {
+          dateLines.push(toUnicode(postDate, 'boldSans'));
+        }
+        const scopeLabels = {
+          santamaria: "(SANTA MARIA, BULACAN)",
+          bulacan: "(PROVINCE OF BULACAN)",
+          school: "(SCHOOL HOLIDAY)"
+        };
+        if (scopeLabels[holidayScope]) {
+          dateLines.push(toUnicode(scopeLabels[holidayScope], 'boldItalicSans'));
+        }
+        blocks.push(dateLines.join('\n'));
       }
 
-      // BLOCK 2: Headline (ARTICLES & NEWS only — skipped if empty)
-      if (['ARTICLES', 'NEWS'].includes(cat) && headline) {
+      // BLOCK 2: Headline (kept as boldSans)
+      if (['ARTICLES', 'NEWS', 'EDITORIAL', 'ADVISORIES', 'SERIES'].includes(cat) && headline) {
         blocks.push(toUnicode(headline, 'boldSans'));
       }
 
@@ -350,14 +691,14 @@ ICI HEIGHTS`;
 
       // BLOCK 4: Credits
       let creditLines = [];
-      if (cat === 'HOLIDAY') {
+      if (cat === 'HOLIDAY' || cat === 'ADVISORIES') {
         if (written) creditLines.push(toUnicode(`Written by ${written}`, 'italicSerif'));
         if (edited) creditLines.push(toUnicode(`Edited by ${edited}`, 'italicSerif'));
-      } else if (cat === 'HAPPENING_NOW' || cat === 'HIGHLIGHTS') {
+      } else if (cat === 'HAPPENING_NOW' || cat === 'HIGHLIGHTS' || cat === 'SERIES') {
         if (written) creditLines.push(toUnicode(`Written by ${written}`, 'italicSerif'));
         if (edited) creditLines.push(toUnicode(`Edited by ${edited}`, 'italicSerif'));
         if (captured) creditLines.push(toUnicode(`Captured by ${captured}`, 'italicSerif'));
-      } else if (cat === 'ARTICLES') {
+      } else if (cat === 'ARTICLES' || cat === 'EDITORIAL') {
         if (written) creditLines.push(toUnicode(`Written by ${written}`, 'italicSerif'));
         if (captured) creditLines.push(toUnicode(`Captured by ${captured}`, 'italicSerif'));
         if (edited) creditLines.push(toUnicode(`Edited by ${edited}`, 'italicSerif'));
@@ -373,10 +714,28 @@ ICI HEIGHTS`;
       }
     }
 
-    // FINAL BLOCK: Hashtags (Included in all categories including BIRTHDAY)
-    blocks.push('#ICIHeights\n#ICICollege\n#theofficialstudentpublication');
+    // FINAL BLOCK: Hashtags (each space-separated custom hashtag moves to a new line)
+    let hashtagLines = [];
+    if (customHashtags) {
+      const formattedTags = customHashtags
+        .split(/\s+/)
+        .filter(Boolean)
+        .map(tag => tag.startsWith('#') ? tag : `#${tag}`);
+      if (formattedTags.length > 0) {
+        hashtagLines.push(...formattedTags);
+      }
+    }
+    hashtagLines.push('#ICIHeights\n#ICICollege\n#theofficialstudentpublication');
+    blocks.push(hashtagLines.join('\n'));
 
-    document.getElementById('preview').textContent = blocks.join('\n\n');
+    const finalOutput = blocks.join('\n\n');
+    document.getElementById('preview').textContent = finalOutput;
+
+    // Update Counters & Auto-Save
+    const words = finalOutput.trim() ? finalOutput.trim().split(/\s+/).length : 0;
+    document.getElementById('wordCount').textContent = `${words} word${words === 1 ? '' : 's'}`;
+    document.getElementById('charCount').textContent = `${finalOutput.length} characters`;
+    saveDraft();
   }
 
   function copyPost() {
@@ -392,7 +751,74 @@ ICI HEIGHTS`;
     });
   }
 
-  onCategoryChange();
+  function toggleTheme() {
+    document.body.classList.toggle('dark');
+    const isDark = document.body.classList.contains('dark');
+    document.getElementById('themeBtn').textContent = isDark ? 'Light Mode' : 'Dark Mode';
+    localStorage.setItem('ici_theme', isDark ? 'dark' : 'light');
+  }
+
+  function saveDraft() {
+    const fields = [
+      'categoryGroup', 'subSection', 'holidayPreset', 'holidayScope',
+      'eventName', 'postDate', 'memberRole', 'headline',
+      'locationScope', 'city', 'province', 'bodyText',
+      'customHashtags', 'deliveredBy', 'writtenBy', 'capturedBy', 'editedBy'
+    ];
+    const data = {};
+    fields.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) data[id] = el.value;
+    });
+    localStorage.setItem('ici_post_draft_v3', JSON.stringify(data));
+  }
+
+  function loadDraft() {
+    if (localStorage.getItem('ici_theme') === 'dark') {
+      document.body.classList.add('dark');
+      document.getElementById('themeBtn').textContent = 'Light Mode';
+    }
+
+    const saved = localStorage.getItem('ici_post_draft_v3');
+    if (!saved) {
+      onCategoryChange();
+      return;
+    }
+
+    try {
+      const data = JSON.parse(saved);
+      if (data.categoryGroup) {
+        document.getElementById('categoryGroup').value = data.categoryGroup;
+        populateSubSections(data.categoryGroup);
+      }
+      Object.keys(data).forEach(id => {
+        const el = document.getElementById(id);
+        if (el && id !== 'categoryGroup') el.value = data[id];
+      });
+      updateFormUI();
+    } catch (e) {
+      onCategoryChange();
+    }
+  }
+
+  function clearForm() {
+    localStorage.removeItem('ici_post_draft_v3');
+    document.getElementById('categoryGroup').value = 'HOLIDAY';
+    document.getElementById('holidayPreset').value = 'dec8';
+    document.getElementById('holidayScope').value = 'nationwide';
+    document.getElementById('headline').value = '';
+    document.getElementById('locationScope').value = 'inside';
+    document.getElementById('city').value = '';
+    document.getElementById('province').value = '';
+    document.getElementById('customHashtags').value = '';
+    document.getElementById('deliveredBy').value = '';
+    document.getElementById('writtenBy').value = '';
+    document.getElementById('capturedBy').value = '';
+    document.getElementById('editedBy').value = '';
+    onCategoryChange();
+  }
+
+  loadDraft();
 </script>
 
 </body>
