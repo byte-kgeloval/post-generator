@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ICI Heights — Official Post Generator</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: #f3f4f6; margin: 0; padding: 20px; color: #1f2937; }
+    .container { max-width: 980px; margin: auto; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 20px; }
+    @media (max-width: 800px) { .container { grid-template-columns: 1fr; } }
+    .card { background: #fff; padding: 22px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+    h2 { margin-top: 0; font-size: 1.15rem; color: #111827; border-bottom: 2px solid #e5e7eb; padding-bottom: 10px; }
+    label { display: block; font-size: 0.84rem; font-weight: 600; margin-top: 12px; margin-bottom: 4px; color: #374151; }
+    input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.9rem; }
+    textarea { resize: vertical; min-height: 130px; }
+    .row { display: flex; gap: 10px; }
+    .row > div { flex: 1; }
+    .hidden { display: none; }
+    .preview-box { background: #f9fafb; border: 1px solid #d1d5db; border-radius: 6px; padding: 16px; white-space: pre-wrap; font-size: 0.95rem; line-height: 1.5; min-height: 380px; }
+    button { margin-top: 15px; width: 100%; padding: 12px; background: #1d4ed8; color: #fff; border: none; border-radius: 6px; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: 0.2s; }
+    button:hover { background: #1e40af; }
+    button.copied { background: #059669; }
+    .badge { display: inline-block; background: #eff6ff; color: #1d4ed8; font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; font-weight: 600; margin-left: 6px; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- LEFT: INPUT FORM -->
+  <div class="card">
+    <h2>ICI Heights Post Generator <span class="badge">v2.3</span></h2>
+
+    <div class="row">
+      <div>
+        <label for="categoryGroup">Category Group</label>
+        <select id="categoryGroup" onchange="onCategoryChange()">
+          <option value="HOLIDAY">HOLIDAY</option>
+          <option value="BIRTHDAY">BIRTHDAY</option>
+          <option value="HAPPENING_NOW">HAPPENING NOW</option>
+          <option value="ARTICLES">ARTICLES (Feature / Sports / Ent.)</option>
+          <option value="NEWS">NEWS (News / Live)</option>
+          <option value="HIGHLIGHTS">HIGHLIGHTS (Photos / Video)</option>
+        </select>
+      </div>
+      <div id="subSectionGroup">
+        <label for="subSection">Section / Format</label>
+        <select id="subSection" onchange="updateFormUI()"></select>
+      </div>
+    </div>
+
+    <!-- HOLIDAY PRESETS -->
+    <div id="holidayPresetGroup">
+      <label for="holidayPreset">Select Upcoming Holiday (or Custom)</label>
+      <select id="holidayPreset" onchange="applyHolidayPreset()">
+        <option value="dec8">Dec 08, 2026 — Feast of the Immaculate Conception (Special Non-Working)</option>
+        <option value="dec24">Dec 24, 2026 — Christmas Eve (Special Non-Working)</option>
+        <option value="dec25">Dec 25, 2026 — Christmas Day (Regular Holiday)</option>
+        <option value="dec30">Dec 30, 2026 — Rizal Day (Regular Holiday)</option>
+        <option value="dec31">Dec 31, 2026 — New Year's Eve and Last Day of the Year (Special Non-Working)</option>
+        <option value="jan1">Jan 01, 2027 — New Year's Day (Regular Holiday)</option>
+        <option value="custom">Custom Holiday...</option>
+      </select>
+    </div>
+
+    <div class="row">
+      <div id="eventNameGroup">
+        <label for="eventName" id="eventNameLabel">Name of the Event (Italic Serif)</label>
+        <input type="text" id="eventName" placeholder="e.g. ICI Foundation Week" oninput="generatePost()">
+      </div>
+      <div id="dateGroup">
+        <label for="postDate">Date (Bold Sans)</label>
+        <input type="text" id="postDate" placeholder="e.g. December 08, 2026" oninput="generatePost()">
+      </div>
+      <div id="roleGroup" class="hidden">
+        <label for="memberRole">Position / Role (Bold Italic Sans)</label>
+        <input type="text" id="memberRole" placeholder="e.g. Photojournalist" oninput="generatePost()">
+      </div>
+    </div>
+
+    <!-- HEADLINE (For ARTICLES and NEWS) -->
+    <div id="headlineGroup" class="hidden">
+      <label for="headline">Headline (Sans Regular — skip if none)</label>
+      <input type="text" id="headline" placeholder="Enter headline..." oninput="generatePost()">
+    </div>
+
+    <!-- LOCATION / DATELINE (For ARTICLES and NEWS) -->
+    <div id="locationGroup" class="hidden">
+      <label for="locationScope">Event Location</label>
+      <select id="locationScope" onchange="updateFormUI()">
+        <option value="inside">On Campus / Within Santa Maria, Bulacan (No Dateline)</option>
+        <option value="outside">Outside Santa Maria, Bulacan (With Dateline)</option>
+      </select>
+
+      <div id="datelineFields" class="row hidden">
+        <div>
+          <label for="city">Municipality / City</label>
+          <input type="text" id="city" placeholder="e.g. MALOLOS" oninput="generatePost()">
+        </div>
+        <div>
+          <label for="province">Province (leave blank if Metro Manila)</label>
+          <input type="text" id="province" placeholder="e.g. Bulacan" oninput="generatePost()">
+        </div>
+      </div>
+    </div>
+
+    <label for="bodyText" id="bodyLabel">Caption / Article Body</label>
+    <textarea id="bodyText" placeholder="Write caption or article paragraphs here..." oninput="generatePost()"></textarea>
+
+    <!-- CREDITS (Blank fields are automatically skipped) -->
+    <div class="row">
+      <div id="deliveredGroup" class="hidden">
+        <label for="deliveredBy">Delivered by (skip if none)</label>
+        <input type="text" id="deliveredBy" placeholder="Reporter Name" oninput="generatePost()">
+      </div>
+      <div id="writtenGroup">
+        <label for="writtenBy">Written by (skip if none)</label>
+        <input type="text" id="writtenBy" placeholder="Writer Name" oninput="generatePost()">
+      </div>
+    </div>
+
+    <div class="row">
+      <div id="capturedGroup" class="hidden">
+        <label for="capturedBy">Captured by (skip if none)</label>
+        <input type="text" id="capturedBy" placeholder="Photographer / Videographer" oninput="generatePost()">
+      </div>
+      <div id="editedGroup">
+        <label for="editedBy">Edited by (skip if none)</label>
+        <input type="text" id="editedBy" placeholder="Editor Name" oninput="generatePost()">
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: PREVIEW -->
+  <div class="card">
+    <h2>Facebook Post Preview</h2>
+    <div id="preview" class="preview-box"></div>
+    <button id="copyBtn" onclick="copyPost()">Copy Post for Facebook</button>
+  </div>
+</div>
+
+<script>
+  const subSections = {
+    HOLIDAY: [
+      { value: "SPECIAL NON-WORKING HOLIDAY", label: "SPECIAL NON-WORKING HOLIDAY" },
+      { value: "REGULAR HOLIDAY", label: "REGULAR HOLIDAY" }
+    ],
+    BIRTHDAY: [
+      { value: "BIRTHDAY", label: "STAFF / MEMBER GREETING" }
+    ],
+    HAPPENING_NOW: [
+      { value: "HAPPENING NOW", label: "HAPPENING NOW (Photos & Video)" }
+    ],
+    ARTICLES: [
+      { value: "FEATURE", label: "FEATURE" },
+      { value: "SPORTS", label: "SPORTS" },
+      { value: "ENTERTAINMENT", label: "ENTERTAINMENT" }
+    ],
+    NEWS: [
+      { value: "NEWS", label: "NEWS" },
+      { value: "LIVE", label: "LIVE" }
+    ],
+    HIGHLIGHTS: [
+      { value: "IN PHOTOS", label: "IN PHOTOS (Compilation of Best Shots)" },
+      { value: "PHOTO HIGHLIGHTS", label: "PHOTO HIGHLIGHTS (Greatest Moments)" },
+      { value: "WATCH", label: "WATCH (Video Clip / Reel Post)" },
+      { value: "VIDEO HIGHLIGHTS", label: "VIDEO HIGHLIGHTS (Full Event Recap)" }
+    ]
+  };
+
+  const holidayPresets = {
+    dec8: { type: "SPECIAL NON-WORKING HOLIDAY", name: "FEAST OF THE IMMACULATE CONCEPTION", date: "December 08, 2026" },
+    dec24: { type: "SPECIAL NON-WORKING HOLIDAY", name: "CHRISTMAS EVE", date: "December 24, 2026" },
+    dec25: { type: "REGULAR HOLIDAY", name: "CHRISTMAS DAY", date: "December 25, 2026" },
+    dec30: { type: "REGULAR HOLIDAY", name: "RIZAL DAY", date: "December 30, 2026" },
+    dec31: { type: "SPECIAL NON-WORKING HOLIDAY", name: "NEW YEAR'S EVE AND LAST DAY OF THE YEAR", date: "December 31, 2026" },
+    jan1: { type: "REGULAR HOLIDAY", name: "NEW YEAR'S DAY", date: "January 01, 2027" }
+  };
+
+  const defaultBirthdayBody = `Today, the ICI Heights family honors your dedication, passion, and the valuable contributions you bring to every published story. Thank you for consistently striving for excellence in our campus publication!
+
+May your special day bring you good health, academic success, and genuine happiness in the year ahead! 💙🗞️
+
+Warm wishes,
+ICI HEIGHTS`;
+
+  function toUnicode(text, style) {
+    const normal = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+    const maps = {
+      boldSerif: [..."𝐀𝐁𝐂𝐃𝐄𝐅𝐆𝐇𝐈𝐉𝐊𝐋𝐌𝐍𝐎𝐏𝐐𝐑𝐒𝐓𝐔𝐕𝐖𝐗𝐘𝐙𝐚𝐛𝐜𝐝𝐞𝐟𝐠𝐡𝐢𝐣𝐤𝐥𝐦𝐧𝐨𝐩𝐪𝐫𝐬𝐭𝐮𝐯𝐰𝐱𝐲𝐳𝟎𝟏𝟐𝟑𝟒𝟓𝟔𝟕𝟖𝟗"],
+      italicSerif: [..."𝐴𝐵𝐶𝐷𝐸𝐹𝐺𝐻𝐼𝐽𝐾𝐿𝑀𝑁𝑂𝑃𝑄𝑅𝑆𝑇𝑈𝑉𝑊𝑋𝑌𝑍𝑎𝑏𝑐𝑑𝑒𝑓𝑔ℎ𝑖𝑗𝑘𝑙𝑚𝑛𝑜𝑝𝑞𝑟𝑠𝑡𝑢𝑣𝑤𝑥𝑦𝑧0123456789"],
+      boldSans: [..."𝗔𝗕𝗖𝗗𝗘𝗙𝗚𝗛𝗜𝗝𝗞𝗟𝗠𝗡𝗢𝗣𝗤𝗥𝗦𝗧𝗨𝗩𝗪𝗫𝗬𝗭𝗮𝗯𝗰𝗱𝗲𝗳𝗴𝗵𝗶𝗷𝗸𝗹𝗺𝗻𝗼𝗽𝗾𝗿𝘀𝘁𝘂𝘃𝘄𝘅𝘆𝘇𝟬𝟭𝟮𝟯𝟰𝟱𝟲𝟳𝟴𝟵"],
+      sansRegular: [..."𝖠𝖡𝖢𝖣𝖤𝖥𝖦𝖧𝖨𝖩𝖪𝖫𝖬𝖭𝖮𝖯𝖰𝖱𝖲𝖳𝖴𝖵𝖶𝖷𝖸𝖹𝖺𝖻𝖼𝖽𝖾𝖿𝗀𝗁𝗂𝗃𝗄𝗅𝗆𝗇𝗈𝗉𝗊𝗋𝗌𝗍𝗎𝗏𝗐𝗑𝗒𝗓𝟢𝟣𝟤𝟥𝟦𝟧𝟨𝟩𝟪𝟫"],
+      boldItalicSans: [..."𝘼𝘽𝘾𝘿𝙀𝙁𝙂𝙃𝙄𝙅𝙆𝙇𝙈𝙉𝙊𝙋𝙌𝙍𝙎𝙏𝙐𝙑𝙒𝙓𝙔𝙕𝙖𝙗𝙘𝙙𝙚𝙛𝙜𝙝𝙞𝙟𝙠𝙡𝙢𝙣𝙤𝙥𝙦𝙧𝙨𝙩𝙪𝙫𝙬𝙭𝙮𝙯0123456789"]
+    };
+
+    if (!maps[style]) return text;
+    return [...text].map(char => {
+      const idx = normal.indexOf(char);
+      return idx !== -1 ? maps[style][idx] : char;
+    }).join('');
+  }
+
+  function onCategoryChange() {
+    const cat = document.getElementById('categoryGroup').value;
+    const subSelect = document.getElementById('subSection');
+    subSelect.innerHTML = '';
+
+    subSections[cat].forEach(item => {
+      const opt = document.createElement('option');
+      opt.value = item.value;
+      opt.textContent = item.label;
+      subSelect.appendChild(opt);
+    });
+
+    if (cat === 'HOLIDAY') {
+      document.getElementById('bodyText').value = '';
+      applyHolidayPreset();
+    } else if (cat === 'BIRTHDAY') {
+      document.getElementById('eventName').value = '';
+      document.getElementById('memberRole').value = '';
+      document.getElementById('bodyText').value = defaultBirthdayBody;
+    } else {
+      document.getElementById('eventName').value = '';
+      document.getElementById('postDate').value = '';
+      if (document.getElementById('bodyText').value === defaultBirthdayBody) {
+        document.getElementById('bodyText').value = '';
+      }
+    }
+
+    updateFormUI();
+  }
+
+  function applyHolidayPreset() {
+    const presetKey = document.getElementById('holidayPreset').value;
+    if (presetKey !== 'custom' && holidayPresets[presetKey]) {
+      const p = holidayPresets[presetKey];
+      document.getElementById('subSection').value = p.type;
+      document.getElementById('eventName').value = p.name;
+      document.getElementById('postDate').value = p.date;
+    } else {
+      document.getElementById('eventName').value = '';
+      document.getElementById('postDate').value = '';
+    }
+    generatePost();
+  }
+
+  function updateFormUI() {
+    const cat = document.getElementById('categoryGroup').value;
+    const locScope = document.getElementById('locationScope').value;
+
+    document.getElementById('subSectionGroup').classList.toggle('hidden', cat === 'BIRTHDAY');
+    document.getElementById('holidayPresetGroup').classList.toggle('hidden', cat !== 'HOLIDAY');
+    document.getElementById('dateGroup').classList.toggle('hidden', cat !== 'HOLIDAY');
+    document.getElementById('roleGroup').classList.toggle('hidden', cat !== 'BIRTHDAY');
+
+    if (cat === 'HOLIDAY') {
+      document.getElementById('eventNameLabel').textContent = 'Holiday Name (Italic Serif — skip if none)';
+      document.getElementById('eventName').placeholder = 'e.g. FEAST OF THE IMMACULATE CONCEPTION';
+    } else if (cat === 'BIRTHDAY') {
+      document.getElementById('eventNameLabel').textContent = 'Celebrant First Name / Nickname (Bold Serif)';
+      document.getElementById('eventName').placeholder = 'e.g. ANDREE';
+    } else {
+      document.getElementById('eventNameLabel').textContent = 'Name of the Event (Italic Serif — skip if none)';
+      document.getElementById('eventName').placeholder = 'e.g. ICI Foundation Week';
+    }
+
+    const hasHeadline = ['ARTICLES', 'NEWS'].includes(cat);
+    document.getElementById('headlineGroup').classList.toggle('hidden', !hasHeadline);
+
+    document.getElementById('locationGroup').classList.toggle('hidden', !hasHeadline);
+    document.getElementById('datelineFields').classList.toggle('hidden', !(hasHeadline && locScope === 'outside'));
+
+    document.getElementById('deliveredGroup').classList.toggle('hidden', cat !== 'NEWS');
+    document.getElementById('capturedGroup').classList.toggle('hidden', ['HOLIDAY', 'BIRTHDAY'].includes(cat));
+
+    generatePost();
+  }
+
+  function generatePost() {
+    const cat = document.getElementById('categoryGroup').value;
+    const section = document.getElementById('subSection').value;
+    const eventName = document.getElementById('eventName').value.trim();
+    const postDate = document.getElementById('postDate').value.trim();
+    const memberRole = document.getElementById('memberRole').value.trim();
+    const headline = document.getElementById('headline').value.trim();
+    const locScope = document.getElementById('locationScope').value;
+    const city = document.getElementById('city').value.trim().toUpperCase();
+    const rawProvince = document.getElementById('province').value.trim();
+    const province = rawProvince
+      .toLowerCase()
+      .replace(/\b\w/g, char => char.toUpperCase());
+    const body = document.getElementById('bodyText').value.trim();
+
+    const delivered = document.getElementById('deliveredBy').value.trim();
+    const written = document.getElementById('writtenBy').value.trim();
+    const captured = document.getElementById('capturedBy').value.trim();
+    const edited = document.getElementById('editedBy').value.trim();
+
+    let blocks = [];
+
+    if (cat === 'BIRTHDAY') {
+      // BLOCK 1: HAPPY BIRTHDAY, [NAME]!🎂✨ + Role directly underneath
+      const celebName = eventName ? `, ${eventName.toUpperCase()}` : '';
+      let bdayHeader = `${toUnicode(`HAPPY BIRTHDAY${celebName}!`, 'boldSerif')}🎂✨`;
+      if (memberRole) {
+        bdayHeader += `\n${toUnicode(memberRole, 'boldItalicSans')}`;
+      }
+      blocks.push(bdayHeader);
+
+      // BLOCK 2: Birthday Message
+      if (body) {
+        blocks.push(body);
+      }
+
+      // BLOCK 3: Credits
+      let creditLines = [];
+      if (written) creditLines.push(toUnicode(`Written by ${written}`, 'italicSerif'));
+      if (edited) creditLines.push(toUnicode(`Edited by ${edited}`, 'italicSerif'));
+      if (creditLines.length > 0) {
+        blocks.push(creditLines.join('\n'));
+      }
+    } else {
+      // BLOCK 1: Header
+      let headerBlock = toUnicode(section, 'boldSerif');
+      if (eventName) {
+        headerBlock += ` | ${toUnicode(eventName.toUpperCase(), 'italicSerif')}`;
+      }
+      blocks.push(headerBlock);
+
+      // BLOCK 1.5: Date (With blank line before date for HOLIDAY)
+      if (cat === 'HOLIDAY' && postDate) {
+        blocks.push(toUnicode(postDate, 'boldSans'));
+      }
+
+      // BLOCK 2: Headline (ARTICLES & NEWS only — skipped if empty)
+      if (['ARTICLES', 'NEWS'].includes(cat) && headline) {
+        blocks.push(toUnicode(headline, 'sansRegular'));
+      }
+
+      // BLOCK 3: Dateline + Caption/Body
+      let dateline = '';
+      if (['ARTICLES', 'NEWS'].includes(cat) && locScope === 'outside' && city) {
+        const rawDateline = province ? `${city}, ${province} — ` : `${city} — `;
+        dateline = toUnicode(rawDateline, 'boldSans');
+      }
+
+      if (dateline || body) {
+        blocks.push(`${dateline}${body}`);
+      }
+
+      // BLOCK 4: Credits
+      let creditLines = [];
+      if (cat === 'HOLIDAY') {
+        if (written) creditLines.push(toUnicode(`Written by ${written}`, 'italicSerif'));
+        if (edited) creditLines.push(toUnicode(`Edited by ${edited}`, 'italicSerif'));
+      } else if (cat === 'HAPPENING_NOW' || cat === 'HIGHLIGHTS') {
+        if (written) creditLines.push(toUnicode(`Written by ${written}`, 'italicSerif'));
+        if (edited) creditLines.push(toUnicode(`Edited by ${edited}`, 'italicSerif'));
+        if (captured) creditLines.push(toUnicode(`Captured by ${captured}`, 'italicSerif'));
+      } else if (cat === 'ARTICLES') {
+        if (written) creditLines.push(toUnicode(`Written by ${written}`, 'italicSerif'));
+        if (captured) creditLines.push(toUnicode(`Captured by ${captured}`, 'italicSerif'));
+        if (edited) creditLines.push(toUnicode(`Edited by ${edited}`, 'italicSerif'));
+      } else if (cat === 'NEWS') {
+        if (delivered) creditLines.push(toUnicode(`Delivered by ${delivered}`, 'italicSerif'));
+        if (written) creditLines.push(toUnicode(`Written by ${written}`, 'italicSerif'));
+        if (captured) creditLines.push(toUnicode(`Captured by ${captured}`, 'italicSerif'));
+        if (edited) creditLines.push(toUnicode(`Edited by ${edited}`, 'italicSerif'));
+      }
+
+      if (creditLines.length > 0) {
+        blocks.push(creditLines.join('\n'));
+      }
+    }
+
+    // FINAL BLOCK: Hashtags (Included in all categories including BIRTHDAY)
+    blocks.push('#ICIHeights\n#ICICollege\n#theofficialstudentpublication');
+
+    document.getElementById('preview').textContent = blocks.join('\n\n');
+  }
+
+  function copyPost() {
+    const text = document.getElementById('preview').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.getElementById('copyBtn');
+      btn.textContent = 'Copied to Clipboard!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = 'Copy Post for Facebook';
+        btn.classList.remove('copied');
+      }, 2000);
+    });
+  }
+
+  onCategoryChange();
+</script>
+
+</body>
+</html>
