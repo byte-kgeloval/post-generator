@@ -253,6 +253,7 @@
           <option value="BIRTHDAY">BIRTHDAY</option>
           <option value="HAPPENING_NOW">HAPPENING NOW</option>
           <option value="ARTICLES">ARTICLES (Feature / Sports / Ent.)</option>
+          <option value="LITERARY">LITERARY (Poem / Story / Essay)</option>
           <option value="NEWS">NEWS (News / Live)</option>
           <option value="HIGHLIGHTS">HIGHLIGHTS (Photos / Video)</option>
           <option value="EDITORIAL">EDITORIAL & OPINION</option>
@@ -338,7 +339,7 @@
       </div>
     </div>
 
-    <!-- HEADLINE (For ARTICLES, NEWS, EDITORIAL, ADVISORIES) -->
+    <!-- HEADLINE (For ARTICLES, LITERARY, NEWS, EDITORIAL, ADVISORIES, SERIES) -->
     <div id="headlineGroup" class="hidden">
       <label for="headline">Headline (Bold Sans — skip if none)</label>
       <input type="text" id="headline" placeholder="Enter headline..." oninput="generatePost()">
@@ -426,6 +427,12 @@
       { value: "FEATURE", label: "FEATURE" },
       { value: "SPORTS", label: "SPORTS" },
       { value: "ENTERTAINMENT", label: "ENTERTAINMENT" }
+    ],
+    LITERARY: [
+      { value: "POEM", label: "POEM / TULA" },
+      { value: "SHORT STORY", label: "SHORT STORY / MAIKLING KUWENTO" },
+      { value: "ESSAY", label: "CREATIVE ESSAY / SANAYSAY" },
+      { value: "LITERARY", label: "LITERARY PIECE" }
     ],
     NEWS: [
       { value: "NEWS", label: "NEWS" },
@@ -593,7 +600,7 @@
       document.getElementById('eventName').placeholder = 'e.g. Talent Search 2026';
     }
 
-    const hasHeadline = ['ARTICLES', 'NEWS', 'EDITORIAL', 'ADVISORIES', 'SERIES'].includes(cat);
+    const hasHeadline = ['ARTICLES', 'LITERARY', 'NEWS', 'EDITORIAL', 'ADVISORIES', 'SERIES'].includes(cat);
     document.getElementById('headlineGroup').classList.toggle('hidden', !hasHeadline);
 
     const hasLocation = ['ARTICLES', 'NEWS'].includes(cat);
@@ -674,7 +681,7 @@
       }
 
       // BLOCK 2: Headline (kept as boldSans)
-      if (['ARTICLES', 'NEWS', 'EDITORIAL', 'ADVISORIES', 'SERIES'].includes(cat) && headline) {
+      if (['ARTICLES', 'LITERARY', 'NEWS', 'EDITORIAL', 'ADVISORIES', 'SERIES'].includes(cat) && headline) {
         blocks.push(toUnicode(headline, 'boldSans'));
       }
 
@@ -698,7 +705,7 @@
         if (written) creditLines.push(toUnicode(`Written by ${written}`, 'italicSerif'));
         if (edited) creditLines.push(toUnicode(`Edited by ${edited}`, 'italicSerif'));
         if (captured) creditLines.push(toUnicode(`Captured by ${captured}`, 'italicSerif'));
-      } else if (cat === 'ARTICLES' || cat === 'EDITORIAL') {
+      } else if (cat === 'ARTICLES' || cat === 'LITERARY' || cat === 'EDITORIAL') {
         if (written) creditLines.push(toUnicode(`Written by ${written}`, 'italicSerif'));
         if (captured) creditLines.push(toUnicode(`Captured by ${captured}`, 'italicSerif'));
         if (edited) creditLines.push(toUnicode(`Edited by ${edited}`, 'italicSerif'));
