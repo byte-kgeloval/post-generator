@@ -13,6 +13,8 @@
       --border: #d4d4d4;
       --input-bg: #ffffff;
       --preview-bg: #fafafa;
+      --chip-bg: #f4f4f5;
+      --chip-hover: #e4e4e7;
       --primary: #000000;
       --primary-hover: #262626;
       --primary-text: #ffffff;
@@ -29,6 +31,8 @@
       --border: #262626;
       --input-bg: #121212;
       --preview-bg: #121212;
+      --chip-bg: #1f1f22;
+      --chip-hover: #2e2e32;
       --primary: #ffffff;
       --primary-hover: #e5e5e5;
       --primary-text: #000000;
@@ -175,6 +179,79 @@
       display: none;
     }
 
+    /* Multi-select Chips Styling */
+    .chip-control {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .chip-control input {
+      flex: 1;
+    }
+
+    .chip-add-btn {
+      padding: 8px 11px;
+      background: var(--chip-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+      white-space: nowrap;
+    }
+
+    .chip-add-btn:hover {
+      background: var(--chip-hover);
+      border-color: var(--text);
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    .chip-list:empty {
+      display: none;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--chip-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.15s;
+      user-select: none;
+    }
+
+    .chip:hover {
+      background: var(--chip-hover);
+      border-color: var(--text);
+    }
+
+    .chip-remove {
+      font-weight: 700;
+      font-size: 0.85rem;
+      line-height: 1;
+      opacity: 0.7;
+    }
+
+    .chip:hover .chip-remove {
+      opacity: 1;
+      color: #dc2626;
+    }
+
     .preview-box {
       background: var(--preview-bg);
       border: 1px solid var(--border);
@@ -232,7 +309,7 @@
 <div class="topbar">
   <div class="brand">
     <span>ICI Heights Post Generator</span>
-    <span class="badge">v3.0</span>
+    <span class="badge">v3.1</span>
   </div>
   <div class="top-actions">
     <button type="button" class="btn-sm" onclick="clearForm()">Reset Form</button>
@@ -374,26 +451,47 @@
       <input type="text" id="customHashtags" placeholder="#EventHashtag1 #EventHashtag2" oninput="generatePost()">
     </div>
 
-    <!-- CREDITS (Unchanged — Blank fields are automatically skipped) -->
+    <!-- STAFF NAMES LIST (Names only) -->
+    <datalist id="staffNamesList"></datalist>
+
+    <!-- CREDITS (Multi-Select Clickable Chips) -->
     <div class="row">
       <div id="deliveredGroup" class="hidden">
-        <label for="deliveredBy">Delivered by (skip if none)</label>
-        <input type="text" id="deliveredBy" placeholder="Reporter Name" oninput="generatePost()">
+        <label for="deliveredByInput">Delivered by (skip if none)</label>
+        <div class="chip-control">
+          <input type="text" id="deliveredByInput" list="staffNamesList" placeholder="Select or type name..." autocomplete="off">
+          <button type="button" class="chip-add-btn" onclick="addCreditFromInput('deliveredBy')">+</button>
+        </div>
+        <div class="chip-list" id="deliveredByChips"></div>
       </div>
+
       <div id="writtenGroup">
-        <label for="writtenBy">Written by (skip if none)</label>
-        <input type="text" id="writtenBy" placeholder="Writer Name" oninput="generatePost()">
+        <label for="writtenByInput">Written by (skip if none)</label>
+        <div class="chip-control">
+          <input type="text" id="writtenByInput" list="staffNamesList" placeholder="Select or type name..." autocomplete="off">
+          <button type="button" class="chip-add-btn" onclick="addCreditFromInput('writtenBy')">+</button>
+        </div>
+        <div class="chip-list" id="writtenByChips"></div>
       </div>
     </div>
 
     <div class="row">
       <div id="capturedGroup" class="hidden">
-        <label for="capturedBy">Captured by (skip if none)</label>
-        <input type="text" id="capturedBy" placeholder="Photographer / Videographer" oninput="generatePost()">
+        <label for="capturedByInput">Captured by (skip if none)</label>
+        <div class="chip-control">
+          <input type="text" id="capturedByInput" list="staffNamesList" placeholder="Select or type name..." autocomplete="off">
+          <button type="button" class="chip-add-btn" onclick="addCreditFromInput('capturedBy')">+</button>
+        </div>
+        <div class="chip-list" id="capturedByChips"></div>
       </div>
+
       <div id="editedGroup">
-        <label for="editedBy">Edited by (skip if none)</label>
-        <input type="text" id="editedBy" placeholder="Editor Name" oninput="generatePost()">
+        <label for="editedByInput">Edited by (skip if none)</label>
+        <div class="chip-control">
+          <input type="text" id="editedByInput" list="staffNamesList" placeholder="Select or type name..." autocomplete="off">
+          <button type="button" class="chip-add-btn" onclick="addCreditFromInput('editedBy')">+</button>
+        </div>
+        <div class="chip-list" id="editedByChips"></div>
       </div>
     </div>
   </div>
@@ -411,6 +509,138 @@
 </div>
 
 <script>
+  const staffNames = [
+    "Carla Jeramie Dela Torre",
+    "Roxane Joy Salvador",
+    "James Owen Almerol",
+    "Klein Angelo Valencia",
+    "Ashanti Janeena Ulan",
+    "Cyril Nicole Mejia",
+    "Rensel Learra Viñegas",
+    "Christian Mark Conception",
+    "Edwelhyn Mae Pablito",
+    "Hanria Olaviaga",
+    "Gwenette Oliva",
+    "Lorraine Palermo",
+    "Tricia Mae Velasco",
+    "Riahme Bacunawa",
+    "Jhaysen Ehm Calahatian",
+    "Mario Mhonluiz Casas",
+    "Christian Doremon",
+    "Jessie Taller",
+    "Nica Joyce Dacayanan",
+    "Andree Emanuel Bulawan",
+    "Carlo Vienne Hermogeno",
+    "Angel Mimay",
+    "Mhariel Aro",
+    "Mark Andy Rivera",
+    "Dave Menierva",
+    "Claui Jochelle Doroja",
+    "Aerick Nichols Buriel",
+    "Rheanne Sanqui",
+    "Julius Martinez",
+    "Mary Joy Eugenio",
+    "Kharla Boniao",
+    "Kharylle Kate Borja",
+    "Rachelle Merciales"
+  ];
+
+  // State for selected credit chips
+  const selectedCredits = {
+    deliveredBy: [],
+    writtenBy: [],
+    capturedBy: [],
+    editedBy: []
+  };
+
+  // Populate datalist & attach chip listeners
+  function initCreditInputs() {
+    const datalist = document.getElementById('staffNamesList');
+    datalist.innerHTML = '';
+    staffNames.forEach(name => {
+      const opt = document.createElement('option');
+      opt.value = name;
+      datalist.appendChild(opt);
+    });
+
+    ['deliveredBy', 'writtenBy', 'capturedBy', 'editedBy'].forEach(field => {
+      const inputEl = document.getElementById(`${field}Input`);
+
+      // Automatically add chip when selecting a valid name from dropdown
+      inputEl.addEventListener('input', () => {
+        const val = inputEl.value.trim();
+        const exactMatch = staffNames.find(n => n.toLowerCase() === val.toLowerCase());
+        if (exactMatch) {
+          addCreditChip(field, exactMatch);
+          inputEl.value = '';
+        } else {
+          generatePost(); // Live preview even while typing unadded name
+        }
+      });
+
+      // Add chip on Enter or Comma
+      inputEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ',') {
+          e.preventDefault();
+          addCreditFromInput(field);
+        }
+      });
+    });
+  }
+
+  function addCreditFromInput(field) {
+    const inputEl = document.getElementById(`${field}Input`);
+    const raw = inputEl.value.replace(/,/g, '').trim();
+    if (!raw) return;
+
+    const exactMatch = staffNames.find(n => n.toLowerCase() === raw.toLowerCase());
+    addCreditChip(field, exactMatch || raw);
+    inputEl.value = '';
+  }
+
+  function addCreditChip(field, name) {
+    if (!name) return;
+    const exists = selectedCredits[field].some(n => n.toLowerCase() === name.toLowerCase());
+    if (!exists) {
+      selectedCredits[field].push(name);
+      renderCreditChips(field);
+    }
+    generatePost();
+  }
+
+  function removeCreditChip(field, index) {
+    selectedCredits[field].splice(index, 1);
+    renderCreditChips(field);
+    generatePost();
+  }
+
+  function renderCreditChips(field) {
+    const container = document.getElementById(`${field}Chips`);
+    container.innerHTML = '';
+    selectedCredits[field].forEach((name, idx) => {
+      const chip = document.createElement('span');
+      chip.className = 'chip';
+      chip.title = 'Click to remove';
+      chip.innerHTML = `<span>${name}</span><span class="chip-remove">×</span>`;
+      chip.onclick = () => removeCreditChip(field, idx);
+      container.appendChild(chip);
+    });
+  }
+
+  // Format names with Oxford comma and 'and'
+  function formatNamesList(field) {
+    const names = [...selectedCredits[field]];
+    const pendingInput = document.getElementById(`${field}Input`).value.trim();
+    if (pendingInput && !names.some(n => n.toLowerCase() === pendingInput.toLowerCase())) {
+      names.push(pendingInput);
+    }
+
+    if (names.length === 0) return '';
+    if (names.length === 1) return names[0];
+    if (names.length === 2) return `${names[0]} and ${names[1]}`;
+    return `${names.slice(0, -1).join(', ')}, and ${names[names.length - 1]}`;
+  }
+
   const subSections = {
     HOLIDAY: [
       { value: "SPECIAL NON-WORKING HOLIDAY", label: "SPECIAL NON-WORKING HOLIDAY" },
@@ -466,13 +696,11 @@
   };
 
   const holidayPresets = {
-    // Dec 2026
     dec8: { type: "SPECIAL NON-WORKING HOLIDAY", name: "FEAST OF THE IMMACULATE CONCEPTION", date: "December 08, 2026", scope: "nationwide" },
     dec24: { type: "SPECIAL NON-WORKING HOLIDAY", name: "CHRISTMAS EVE", date: "December 24, 2026", scope: "nationwide" },
     dec25: { type: "REGULAR HOLIDAY", name: "CHRISTMAS DAY", date: "December 25, 2026", scope: "nationwide" },
     dec30: { type: "REGULAR HOLIDAY", name: "RIZAL DAY", date: "December 30, 2026", scope: "nationwide" },
     dec31: { type: "SPECIAL NON-WORKING HOLIDAY", name: "NEW YEAR'S EVE AND LAST DAY OF THE YEAR", date: "December 31, 2026", scope: "nationwide" },
-    // 2027 Regular & Special Non-Working
     jan1: { type: "REGULAR HOLIDAY", name: "NEW YEAR'S DAY", date: "January 01, 2027", scope: "nationwide" },
     feb6: { type: "SPECIAL NON-WORKING HOLIDAY", name: "CHINESE NEW YEAR", date: "February 06, 2027", scope: "nationwide" },
     mar10: { type: "REGULAR HOLIDAY", name: "EID'L FITR", date: "March 10, 2027", scope: "nationwide" },
@@ -494,8 +722,9 @@
     dec25_27: { type: "REGULAR HOLIDAY", name: "CHRISTMAS DAY", date: "December 25, 2027", scope: "nationwide" },
     dec30_27: { type: "REGULAR HOLIDAY", name: "RIZAL DAY", date: "December 30, 2027", scope: "nationwide" },
     dec31_27: { type: "SPECIAL NON-WORKING HOLIDAY", name: "LAST DAY OF THE YEAR", date: "December 31, 2027", scope: "nationwide" },
-    // 2027 Special Working Holidays
     feb25: { type: "SPECIAL WORKING HOLIDAY", name: "EDSA PEOPLE POWER REVOLUTION ANNIVERSARY", date: "February 25, 2027", scope: "nationwide" },
+    jun19: { type: "SPECIAL WORKING HOLIDAY", name: "STUDY OF THE LIFE OF RIZAL", date: "June 19, 2027", scope: "nationwide" },
+    jul27: { type: "SPECIAL WORKING HOLIDAY", name: "IGLESIA NI CRISTO FOUNDING ANNIVERSARY", date: "July 27, 2027", scope: "nationwide" },
     sep8: { type: "SPECIAL WORKING HOLIDAY", name: "FEAST OF THE NATIVITY OF THE BLESSED VIRGIN MARY", date: "September 08, 2027", scope: "nationwide" }
   };
 
@@ -630,10 +859,10 @@
     const body = capitalizeParagraphs(document.getElementById('bodyText').value.trim());
     const customHashtags = document.getElementById('customHashtags').value.trim();
 
-    const delivered = document.getElementById('deliveredBy').value.trim();
-    const written = document.getElementById('writtenBy').value.trim();
-    const captured = document.getElementById('capturedBy').value.trim();
-    const edited = document.getElementById('editedBy').value.trim();
+    const delivered = formatNamesList('deliveredBy');
+    const written = formatNamesList('writtenBy');
+    const captured = formatNamesList('capturedBy');
+    const edited = formatNamesList('editedBy');
 
     let blocks = [];
 
@@ -721,7 +950,7 @@
       }
     }
 
-    // FINAL BLOCK: Hashtags (each space-separated custom hashtag moves to a new line)
+    // FINAL BLOCK: Hashtags
     let hashtagLines = [];
     if (customHashtags) {
       const formattedTags = customHashtags
@@ -769,18 +998,25 @@
     const fields = [
       'categoryGroup', 'subSection', 'holidayPreset', 'holidayScope',
       'eventName', 'postDate', 'memberRole', 'headline',
-      'locationScope', 'city', 'province', 'bodyText',
-      'customHashtags', 'deliveredBy', 'writtenBy', 'capturedBy', 'editedBy'
+      'locationScope', 'city', 'province', 'bodyText', 'customHashtags'
     ];
     const data = {};
     fields.forEach(id => {
       const el = document.getElementById(id);
       if (el) data[id] = el.value;
     });
+    data.credits = {
+      deliveredBy: [...selectedCredits.deliveredBy],
+      writtenBy: [...selectedCredits.writtenBy],
+      capturedBy: [...selectedCredits.capturedBy],
+      editedBy: [...selectedCredits.editedBy]
+    };
     localStorage.setItem('ici_post_draft_v3', JSON.stringify(data));
   }
 
   function loadDraft() {
+    initCreditInputs();
+
     if (localStorage.getItem('ici_theme') === 'dark') {
       document.body.classList.add('dark');
       document.getElementById('themeBtn').textContent = 'Light Mode';
@@ -799,9 +1035,17 @@
         populateSubSections(data.categoryGroup);
       }
       Object.keys(data).forEach(id => {
+        if (id === 'categoryGroup' || id === 'credits') return;
         const el = document.getElementById(id);
-        if (el && id !== 'categoryGroup') el.value = data[id];
+        if (el) el.value = data[id];
       });
+
+      if (data.credits) {
+        ['deliveredBy', 'writtenBy', 'capturedBy', 'editedBy'].forEach(field => {
+          selectedCredits[field] = Array.isArray(data.credits[field]) ? data.credits[field] : [];
+          renderCreditChips(field);
+        });
+      }
       updateFormUI();
     } catch (e) {
       onCategoryChange();
@@ -818,10 +1062,13 @@
     document.getElementById('city').value = '';
     document.getElementById('province').value = '';
     document.getElementById('customHashtags').value = '';
-    document.getElementById('deliveredBy').value = '';
-    document.getElementById('writtenBy').value = '';
-    document.getElementById('capturedBy').value = '';
-    document.getElementById('editedBy').value = '';
+
+    ['deliveredBy', 'writtenBy', 'capturedBy', 'editedBy'].forEach(field => {
+      selectedCredits[field] = [];
+      document.getElementById(`${field}Input`).value = '';
+      renderCreditChips(field);
+    });
+
     onCategoryChange();
   }
 
